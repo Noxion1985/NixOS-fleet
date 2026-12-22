@@ -27,7 +27,10 @@
             type = "luks";
             name = "cryptroot";
             passwordFile = "/tmp/luks-password";
-            settings.allowDiscards = false;
+            settings = {
+              allowDiscards = false;
+              crypttabExtraOpts = [ "tpm2-device=auto" ];
+            };
 
             content = {
               type = "btrfs";
