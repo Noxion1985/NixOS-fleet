@@ -23,7 +23,9 @@
           ];
 
           deployment = {
-            targetHost = "lab-client.local";
+            # Gebruik een vast beheeradres met DHCP-reservering; DNS is optioneel.
+            # mDNS (.local) is bewust geen bootstrap-afhankelijkheid.
+            targetHost = "192.168.2.121";
             targetUser = "root";
             tags = [ "lab" "laptop" ];
           };
@@ -42,6 +44,9 @@
         packages = with pkgs; [
           colmena
           git
+          openssh
+          openssl
+          shellcheck
         ];
       };
     };

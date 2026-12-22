@@ -1,28 +1,41 @@
 # Fleet-beheer
 
-## Twee manieren, één bron
+## Eén bron, één beheerroute
 
 - **Colmena vanaf `nx-mgt01`:** centrale push via SSH naar een of meer hosts. Dit is de beoogde fleet-werkwijze.
-- **Lokaal op de laptop:** `nixos-rebuild` gebruikt exact dezelfde flake-output. Dit is nuttig voor herstel en testen.
+- **Lokaal op de laptop:** `nixos-rebuild` gebruikt exact dezelfde flake-output voor herstel en testen.
+- **Nieuwe laptop:** gebruik `scripts/provision-lab-client.sh`; doe geen handmatige LUKS- of `passwd`-stappen daarna.
 
-Colmena is stateless. Er draait geen apart fleet-agent op de laptop. SSH-sleutels en netwerkbereikbaarheid zijn wel vereist.
+Colmena is stateless. Er draait geen apart fleet-agent op de laptop. SSH-sleutels, een bereikbaar vast adres en het private credential-bestand zijn wel vereist.
 
-## Eerste Colmena-verbinding
+## Vast adres in plaats van mDNS
 
 De standaardwaarde in `flake.nix` is:
 
 ```nix
-deployment.targetHost = "lab-client.local";
+deployment.targetHost = "192.168.2.121";
 ```
 
-Test naamresolutie en SSH vanaf `nx-mgt01`:
+Reserveer dit adres voor `lab-client` in DHCP; een DNS-record is optioneel. `services.avahi.enable` staat uit en de provisioning-wrapper accepteert geen `.local`-bootstrapadres. Als je een andere DNS-naam of IP gebruikt, wijzig dan zowel `flake.nix` als `TARGET_HOST` vóór de installatie.
+
+Test de beheerroute vanaf `nx-mgt01`:
 
 ```bash
-ping lab-client.local
-ssh root@lab-client.local
+ssh root@192.168.2.121
 ```
 
-Als mDNS niet werkt tussen de labnetwerken, wijzig dan alleen `targetHost` naar het vaste IP-adres of de DNS-naam van de laptop. Gebruik bij voorkeur een stabiele DNS-naam of DHCP-reservering.
+Root-login is alleen met een geautoriseerde SSH-sleutel. Het lokale wachtwoord van `noxion` is voor Plasma en sudo, niet voor SSH.
+
+## Credential-bestand bij activatie
+
+`profiles/fleet-client.nix` gebruikt:
+
+```nix
+users.mutableUsers = false;
+users.users.noxion.hashedPasswordFile = "/etc/fleet-secrets/noxion.hash";
+```
+
+De provisioning-wrapper plaatst dit bestand als root-only bestand op de laptop. Het bevat een hash, geen leesbaar wachtwoord, en staat niet in Git of de Nix-store. De activatie faalt gesloten als het bestand ontbreekt. Omdat `users.mutableUsers = false` staat, is `passwd` geen duurzame fleet-wijziging; roteer de hash via je private secret-proces. Bij een latere FreeIPA-koppeling kan deze lokale overgang worden vervangen door centrale identiteit.
 
 ## Builden en deployen
 
@@ -59,15 +72,16 @@ sudo nixos-rebuild switch --flake github:Noxion1985/NixOS-fleet#lab-client
 ## Updates en rollback
 
 1. Werk inputs bij met `nix flake update`.
-2. Commit `flake.lock` en laat CI draaien.
+2. Commit `flake.lock` en laat statische controles plus CI draaien.
 3. Deploy naar `lab-client` als canary.
-4. Controleer boot, login, SSH en applicaties voordat je verder uitrolt.
+4. Controleer boot, TPM, login, SSH en applicaties voordat je verder uitrolt.
 
 NixOS bewaart vorige generaties in systemd-boot. Start bij een slechte update een vorige generatie en herstel daarna de configuratie via Git.
 
 ## Volgende fleet-fasen
 
-- sops-nix met per-host age-keys voor geheimen.
+- sops-nix of een vergelijkbaar secret-mechanisme met per-host age-keys voor verdere geheimen.
 - WireGuard en pas daarna centraler beheer over VPN.
 - FreeIPA voor identiteit en Keycloak voor applicaties.
 - Eigen binary cache en gestructureerde canary-groepen.
+- PCR-binding/measured boot als afzonderlijk geteste hardening-stap, niet als ongecontroleerde wijziging tijdens een installatie.

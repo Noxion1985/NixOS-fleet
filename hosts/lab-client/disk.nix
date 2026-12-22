@@ -3,6 +3,7 @@
   disko.devices.disk.main = {
     type = "disk";
 
+    # Controleer deze by-id tegen lsblk voordat je de provisioning start.
     device = "/dev/disk/by-id/nvme-eui.0000000000000000707c184729050700";
 
     content = {
@@ -26,9 +27,14 @@
           content = {
             type = "luks";
             name = "cryptroot";
+
+            # Alleen een tijdelijke input voor Disko. De provisioning-wrapper
+            # enrollt daarna TPM en recovery en wist deze initiële slot.
             passwordFile = "/tmp/luks-password";
             settings = {
               allowDiscards = false;
+              # Deze optie wordt door Disko naar de initrd-crypttab gepropageerd.
+              # Er is bewust geen settings.keyFile voor de tijdelijke sleutel.
               crypttabExtraOpts = [ "tpm2-device=auto" ];
             };
 
