@@ -3,10 +3,7 @@
   disko.devices.disk.main = {
     type = "disk";
 
-    # BELANGRIJK: vervang deze placeholder voor installatie door de exacte
-    # /dev/disk/by-id/-naam van de interne SSD. Controleer met lsblk en
-    # ls -l /dev/disk/by-id/. Deze placeholder voorkomt per ongeluk wissen.
-    device = "/dev/disk/by-id/WIJZIG-DIT-NA-LSBLK";
+    device = "/dev/disk/by-id/nvme-eui.0000000000000000707c184729050700";
 
     content = {
       type = "gpt";
