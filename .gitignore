@@ -1,0 +1,5 @@
+*.age
+*.key
+*.secret
+*.swp
+.DS_Store
