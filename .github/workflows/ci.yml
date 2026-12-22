@@ -16,6 +16,8 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
+      - name: Static checks
+        run: ./scripts/static-check.sh
       - name: Lock inputs
         run: nix flake lock
       - name: Evaluate and build lab-client

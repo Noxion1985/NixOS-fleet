@@ -3,3 +3,11 @@
 *.secret
 *.swp
 .DS_Store
+*.hash
+*.password
+*.passphrase
+*.pem
+id_rsa
+id_ed25519
+id_ecdsa
+.fleet-secrets/
