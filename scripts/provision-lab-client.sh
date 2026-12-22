@@ -23,7 +23,7 @@ SSH_IDENTITY="${SSH_IDENTITY:-}"
 [[ -n "$SSH_IDENTITY" ]] || fail "zet SSH_IDENTITY naar je privé-beheersleutel; zo voorkomen we een lockout na de reboot"
 BUILD_ON="${BUILD_ON:-local}"
 NIXOS_ANYWHERE_REF="${NIXOS_ANYWHERE_REF:-github:nix-community/nixos-anywhere/d4613c2d04de3d3e0208f8dc1fcbdd0b655b3d4a}"
-KEXEC_URL="${KEXEC_URL:-https://github.com/nix-community/nixos-images/releases/download/nixos-26.05/nixos-kexec-installer-noninteractive-x86_64-linux.tar.gz}"
+KEXEC_URL="${KEXEC_URL:-https://github.com/nix-community/nixos-images/releases/download/nixos-26.11/nixos-kexec-installer-noninteractive-x86_64-linux.tar.gz}"
 
 case "$INSTALLER_HOST" in
   *@*) INSTALLER_SSH="$INSTALLER_HOST" ;;
@@ -72,8 +72,8 @@ ssh "${SSH_OPTS[@]}" "$INSTALLER_SSH" "test -b $DISK_DEVICE && lsblk -o NAME,SIZ
 installer_version="$(ssh "${SSH_OPTS[@]}" "$INSTALLER_SSH" '. /etc/os-release; printf "%s" "${VERSION_ID:-}"')"
 printf 'Installer-versie: %s\n' "$installer_version"
 case "$installer_version" in
-  26.05*) ;;
-  *) fail "gebruik een NixOS 26.05-installer; gevonden: ${installer_version:-onbekend}" ;;
+  26.11*) ;;
+  *) fail "gebruik een NixOS 26.11-installer; gevonden: ${installer_version:-onbekend}" ;;
 esac
 
 if [[ "${CHECK_ONLY:-0}" == "1" ]]; then

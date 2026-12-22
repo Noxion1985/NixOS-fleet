@@ -12,7 +12,7 @@ grep -Fq 'crypttabExtraOpts = [ "tpm2-device=auto" ];' hosts/lab-client/disk.nix
 grep -Fq 'hashedPasswordFile = "/etc/fleet-secrets/noxion.hash";' profiles/fleet-client.nix
 grep -Fq 'enableQt5Integration = false;' profiles/plasma.nix
 grep -Fq 'targetHost = "192.168.2.121";' flake.nix
-grep -Fq 'releases/download/nixos-26.05/nixos-kexec-installer-noninteractive-x86_64-linux.tar.gz' scripts/provision-lab-client.sh
+grep -Fq 'releases/download/nixos-26.11/nixos-kexec-installer-noninteractive-x86_64-linux.tar.gz' scripts/provision-lab-client.sh
 grep -Fq 'chmod 755 "$PAYLOAD_DIR/etc"' scripts/provision-lab-client.sh
 
 if grep -R -n -E --exclude-dir=.git --exclude='*.zip' \
