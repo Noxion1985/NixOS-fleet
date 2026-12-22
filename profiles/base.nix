@@ -13,7 +13,6 @@
   # De initrd krijgt TPM2-ondersteuning. Enrollment vindt niet tijdens de
   # Nix-evaluatie plaats, maar door scripts/provision-lab-client.sh vóór de eerste boot.
   boot.initrd.systemd = {
-    enable = true;
     tpm2.enable = true;
   };
 
