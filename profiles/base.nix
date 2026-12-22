@@ -9,6 +9,10 @@
       efiSysMountPoint = "/boot";
     };
   };
+  boot.initrd.systemd = {
+    enable = true;
+    tpm2.enable = true;
+  };
 
   networking.networkmanager.enable = true;
   time.timeZone = "Europe/Amsterdam";
